@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skript Constructor — Вики</title>
+<style>
+  :root {
+    --bg: #0A0F1E;
+    --surface: #1E293B;
+    --border: rgba(255,255,255,0.08);
+    --text: #F1F5F9;
+    --muted: #64748B;
+    --accent: #F59E0B;
+    --trigger: #F59E0B;
+    --action: #06B6D4;
+    --condition: #EF4444;
+    --variable: #7C3AED;
+    --gui: #F97316;
+    --command: #22C55E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 0;
+  }
+  .wrapper { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.25rem; background: linear-gradient(135deg,#F59E0B,#06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 2.5rem; }
+  h2 { font-size: 1.4rem; font-weight: 700; margin: 2.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+  p, li { color: #CBD5E1; font-size: 0.95rem; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-trigger { background: rgba(245,158,11,0.2); color: #F59E0B; }
+  .badge-action { background: rgba(6,182,212,0.2); color: #06B6D4; }
+  .badge-condition { background: rgba(239,68,68,0.2); color: #EF4444; }
+  .badge-variable { background: rgba(124,58,237,0.2); color: #7C3AED; }
+  .badge-gui { background: rgba(249,115,22,0.2); color: #F97316; }
+  .badge-command { background: rgba(34,197,94,0.2); color: #22C55E; }
+  .block-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .block-card .dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  }
+  .block-card .info { flex: 1; }
+  .block-card .info strong { font-size: 0.9rem; }
+  .block-card .info p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+  .block-card .fields { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  pre {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    overflow-x: auto;
+    color: #E2E8F0;
+    margin: 0.75rem 0;
+    tab-size: 2;
+  }
+  pre .kw { color: #F59E0B; }
+  pre .fn { color: #06B6D4; }
+  pre .str { color: #A5D6A7; }
+  pre .cm { color: #64748B; font-style: italic; }
+  pre .var { color: #7C3AED; }
+  pre .cmd { color: #22C55E; }
+  pre .num { color: #F97316; }
+  .note {
+    background: rgba(245,158,11,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+  .tip {
+    background: rgba(6,182,212,0.08);
+    border-left: 3px solid var(--action);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 2rem; }
+  .toc h3 { margin: 0 0 0.5rem; border: none; padding: 0; }
+  .toc a { display: block; padding: 2px 0; font-size: 0.88rem; text-decoration: none; color: #94A3B8; }
+  .toc a:hover { color: var(--accent); }
+  .kbd { display: inline-block; padding: 1px 6px; background: rgba(255,255,255,0.08); border-radius: 4px; font-size: 0.78rem; font-family: monospace; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+  th { text-align: left; padding: 8px 12px; background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: #CBD5E1; }
+  section { scroll-margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<h1>⛏ Skript Constructor</h1>
+<p class="subtitle">Визуальный редактор скриптов для Minecraft Skript. Собирай логику сервера из блоков — как конструктор.</p>
+
+<div class="toc">
+<h3>📖 Содержание</h3>
+<a href="#about">О редакторе</a>
+<a href="#getting-started">Быстрый старт</a>
+<a href="#blocks">Блоки</a>
+<a href="#triggers">— Триггеры</a>
+<a href="#conditions">— Условия</a>
+<a href="#actions">— Действия</a>
+<a href="#variables">— Переменные (подробно)</a>
+<a href="#gui">— GUI / Меню</a>
+<a href="#commands">— Команды (подробно)</a>
+<a href="#templates">Шаблоны</a>
+<a href="#generator">Генерация кода</a>
+<a href="#hotkeys">Горячие клавиши</a>
+</div>
+
+<section id="about">
+<h2>🧠 О редакторе</h2>
+<p>Skript Constructor — это десктопное приложение на Electron, которое позволяет визуально составлять Skript-скрипты для Minecraft-серверов. Вместо того чтобы писать код вручную, ты соединяешь блоки на канве, настраиваешь их свойства и получаешь готовый <code>.sk</code> файл.</p>
+<ul>
+  <li><strong>Drag & Drop</strong> — перетащи блок из боковой панели на поле</li>
+  <li><strong>Соединение</strong> — нажми на кружок у блока и перетащи к другому кружку</li>
+  <li><strong>6 категорий</strong> — триггеры, условия, действия, переменные, GUI, команды</li>
+  <li><strong>Экспорт</strong> — скопируй код в буфер или сохрани как <code>.sk</code> файл</li>
+  <li><strong>Шаблоны</strong> — начни с готовых схем</li>
+</ul>
+</section>
+
+<section id="getting-started">
+<h2>🚀 Быстрый старт</h2>
+<ol>
+  <li>Запусти приложение: <code>npm run dev</code></li>
+  <li>Нажми <strong>"New Project"</strong> на стартовом экране, или выбери шаблон</li>
+  <li>Перетащи блок-триггер (жёлтый) на поле — это начало скрипта</li>
+  <li>Перетащи блоки-действия (голубые) и соедини их кружками</li>
+  <li>Настрой поля в правой панели</li>
+  <li>Нажми <strong>"Copy Code"</strong> чтобы скопировать сгенерированный Skript-код</li>
+  <li>Вставь код в файл <code>scripts/my_script.sk</code> на сервере и перезагрузи Skript</li>
+</ol>
+<div class="tip">
+  <strong>💡 Совет:</strong> Каждый скрипт должен начинаться с триггера (события). Без него код не сгенерируется.
+</div>
+</section>
+
+<section id="blocks">
+<h2>📦 Блоки</h2>
+<p>Всего в редакторе <strong>70+ блоков</strong>, разделённых на 6 категорий:</p>
+</section>
+
+<section id="triggers">
+<h3>⚡ Триггеры <span class="badge badge-trigger">19 шт</span></h3>
+<p>Триггеры — это события, которые запускают выполнение скрипта. Каждый скрипт начинается с триггера.</p>
+
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Join</strong><p>Игрок заходит на сервер</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Quit</strong><p>Игрок выходит с сервера</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Death</strong><p>Игрок умирает</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Break</strong><p>Игрок ломает блок (можно указать материал)</p><span class="fields">material (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Place</strong><p>Игрок ставит блок (можно указать материал)</p><span class="fields">material (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Right Click</strong><p>Правый клик (можно указать предмет)</p><span class="fields">on_item (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Left Click</strong><p>Левый клик (можно указать предмет)</p><span class="fields">on_item (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Kill</strong><p>Игрок убивает сущность</p><span class="fields">entity (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Chat</strong><p>Игрок пишет сообщение в чат</p><span class="fields">contains (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Damage</strong><p>Игрок получает урон</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Heal</strong><p>Игрок лечится</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Respawn</strong><p>Игрок возрождается</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Pickup</strong><p>Игрок подбирает предмет</p><span class="fields">item (опционально)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Drop</strong><p>Игрок выбрасывает предмет</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On World Change</strong><p>Игрок меняет мир</p><span class="fields">Нет полей</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Region Enter</strong><p>Игрок входит в регион WorldGuard</p><span class="fields">region</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Region Leave</strong><p>Игрок покидает регион WorldGuard</p><span class="fields">region</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>On Command</strong><p>Игрок вводит кастомную команду</p><span class="fields">command, aliases</span></div></div>
+<div class="block-card"><div class="dot" style="background:#F59E0B"></div><div class="info"><strong>Every (Timer)</strong><p>Повторяется с интервалом (сек/мин/тики)</p><span class="fields">interval, unit</span></div></div>
+</section>
+
+<section id="conditions">
+<h3>🔀 Условия <span class="badge badge-condition">12 шт</span></h3>
+<p>Условия создают ветвление: если True — выполняется один путь, если False — другой. У блоков условий два выхода (зелёный ✓ и красный ✗).</p>
+
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Has Permission</strong><p>Проверяет разрешение у игрока</p><span class="fields">permission (напр. "vip.fly")</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Has Item</strong><p>Проверяет наличие предмета</p><span class="fields">material, amount</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Is In Region</strong><p>Проверяет нахождение в регионе</p><span class="fields">region</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Player Health</strong><p>Сравнивает здоровье игрока</p><span class="fields">operator (&gt;, &lt;, ==), value</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Gamemode Check</strong><p>Проверяет режим игры</p><span class="fields">gamemode</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Is Online</strong><p>Проверяет онлайн ли игрок</p><span class="fields">player</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Random Chance</strong><p>Случайный шанс (проценты)</p><span class="fields">percent</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Is Time</strong><p>Проверяет время суток (день/ночь)</p><span class="fields">time</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Is Weather</strong><p>Проверяет погоду</p><span class="fields">weather (clear/rain/thunder)</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Entity Type Check</strong><p>Проверяет тип сущности</p><span class="fields">entity_type</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Variable Is Set</strong><p>Проверяет установлена ли переменная</p><span class="fields">variable</span></div></div>
+<div class="block-card"><div class="dot" style="background:#EF4444"></div><div class="info"><strong>Compare Values</strong><p>Сравнивает два значения (A =, !=, &gt;, &lt;, &gt;=, &lt;= B)</p><span class="fields">a, operator, b</span></div></div>
+
+<pre><span class="cm"># Пример с условием:</span>
+on join:
+  <span class="kw">if</span> player has permission <span class="str">"vip.fly"</span>:
+    send <span class="str">"&aПривет, VIP!"</span> to player
+  <span class="kw">else</span>:
+    send <span class="str">"&cУ тебя нет прав"</span> to player</pre>
+</section>
+
+<section id="actions">
+<h3>▶️ Действия <span class="badge badge-action">27 шт</span></h3>
+<p>Действия — основные блоки, которые что-то делают: отправляют сообщения, выдают предметы, телепортируют и т.д.</p>
+
+<table>
+<tr><th>Блок</th><th>Описание</th><th>Поля</th></tr>
+<tr><td>Message Player</td><td>Отправить сообщение игроку</td><td>text</td></tr>
+<tr><td>Broadcast to All</td><td>Отправить сообщение всем</td><td>text</td></tr>
+<tr><td>Give Item</td><td>Выдать предмет</td><td>material, amount</td></tr>
+<tr><td>Remove Item</td><td>Забрать предмет</td><td>material, amount</td></tr>
+<tr><td>Teleport</td><td>Телепортировать игрока</td><td>target (куда)</td></tr>
+<tr><td>Execute Command</td><td>Выполнить команду (от консоли/игрока)</td><td>executor, command</td></tr>
+<tr><td>Play Sound</td><td>Проиграть звук</td><td>sound, volume</td></tr>
+<tr><td>Spawn Entity</td><td>Заспавнить сущность</td><td>entity_type, location</td></tr>
+<tr><td>Kill Entity</td><td>Убить сущность</td><td>target</td></tr>
+<tr><td>Heal Player</td><td>Вылечить игрока</td><td>amount хп</td></tr>
+<tr><td>Damage Player</td><td>Нанести урон</td><td>amount хп</td></tr>
+<tr><td>Set Gamemode</td><td>Сменить режим игры</td><td>gamemode</td></tr>
+<tr><td>Set Health</td><td>Установить здоровье</td><td>amount</td></tr>
+<tr><td>Set Food Level</td><td>Установить сытость</td><td>level</td></tr>
+<tr><td>Set Fly Mode</td><td>Вкл/выкл полёт</td><td>state</td></tr>
+<tr><td>Clear Inventory</td><td>Очистить инвентарь</td><td>—</td></tr>
+<tr><td>Clear Chat</td><td>Очистить чат</td><td>—</td></tr>
+<tr><td>Kick Player</td><td>Кикнуть игрока</td><td>reason</td></tr>
+<tr><td>Ban Player</td><td>Забанить игрока</td><td>reason</td></tr>
+<tr><td>Burn Player</td><td>Поджечь игрока</td><td>seconds</td></tr>
+<tr><td>Strike Lightning</td><td>Удар молнии</td><td>target</td></tr>
+<tr><td>Set Block</td><td>Установить блок</td><td>location, material</td></tr>
+<tr><td>Remove Block</td><td>Удалить блок</td><td>location</td></tr>
+<tr><td>Add Potion Effect</td><td>Добавить эффект зелья</td><td>effect, duration, amplifier</td></tr>
+<tr><td>Remove Potion Effect</td><td>Убрать эффект зелья</td><td>effect</td></tr>
+<tr><td>Open GUI</td><td>Открыть кастомное меню</td><td>gui_name</td></tr>
+<tr><td>Delay / Wait</td><td>Пауза перед следующим действием</td><td>duration, unit (сек/тики)</td></tr>
+<tr><td>Admin Command (Target)</td><td>Команда админа к другому игроку</td><td>base_command, target_player, extra_arg</td></tr>
+</table>
+
+<div class="tip">
+  <strong>💡 Подсказка по цветам в тексте:</strong> Используй <code>&a</code> (зелёный), <code>&c</code> (красный), <code>&e</code> (жёлтый), <code>&b</code> (голубой), <code>&6</code> (золотой), <code>&l</code> (жирный), <code>&n</code> (подчёркнутый). <code>%player%</code> — ник игрока.
+</div>
+</section>
+
+<section id="variables">
+<h2>📊 Переменные <span class="badge badge-variable">9 шт</span></h2>
+<p>Переменные хранят данные: числа, текст, списки. В Skript есть два типа переменных:</p>
+
+<h3>🔹 Глобальные <code>{имя}</code></h3>
+<p>Хранятся в файлах на сервере, видны всем игрокам и во всех скриптах. Не исчезают после перезапуска. Используй для общих данных: баланс, количество убийств, дома игроков.</p>
+
+<h3>🔸 Локальные <code>{_имя}</code></h3>
+<p>Существуют только во время выполнения скрипта. Исчезают после завершения. Используй для временных данных: результат условия, промежуточные вычисления. Начинаются с <code>_</code>.</p>
+
+<div class="note">
+  <strong>⚠️ Важно:</strong> В поле "Имя переменной" блока <strong>Set Variable</strong> пиши ТОЛЬКО имя без скобок, а тип (глобальная/локальная) выбирай в поле <strong>Scope</strong>. Редактор сам подставит <code>{}</code> или <code>{_}</code>.
+</div>
+
+<h3>Таблица блоков переменных</h3>
+<table>
+<tr><th>Блок</th><th>Skript-код</th><th>Пример</th></tr>
+<tr><td>Set Variable</td><td><code>set {var} to "значение"</code></td><td>Записать ник игрока в переменную</td></tr>
+<tr><td>Delete Variable</td><td><code>delete {var}</code></td><td>Удалить переменную</td></tr>
+<tr><td>Add To Variable</td><td><code>add 5 to {var}</code></td><td>Прибавить 5 к счёту</td></tr>
+<tr><td>Remove From Variable</td><td><code>remove 3 from {var}</code></td><td>Отнять 3 от счёта</td></tr>
+<tr><td>List Add</td><td><code>add "элемент" to {list::*}</code></td><td>Добавить в список</td></tr>
+<tr><td>List Remove</td><td><code>remove "элемент" from {list::*}</code></td><td>Удалить из списка</td></tr>
+<tr><td>Loop Players</td><td><code>loop all players:</code></td><td>Цикл по всем игрокам</td></tr>
+<tr><td>Loop Entities</td><td><code>loop all entities:</code></td><td>Цикл по всем сущностям</td></tr>
+<tr><td>Loop List</td><td><code>loop {list::*}:</code></td><td>Цикл по списку</td></tr>
+</table>
+
+<h3>📘 Пример: счётчик убийств (глобальная переменная)</h3>
+<pre>on kill:
+  <span class="kw">set</span> <span class="var">{kills::%player%}</span> to <span class="var">{kills::%player%}</span> + 1
+  send <span class="str">"&aТы убил &e%entity%&a! Всего убийств: &6%{kills::%player%}%"</span> to player</pre>
+
+<h3>📘 Пример: временная проверка (локальная переменная)</h3>
+<pre>on join:
+  <span class="kw">set</span> <span class="var">{_hasKit}</span> to <span class="num">true</span>
+  <span class="kw">if</span> <span class="var">{_hasKit}</span> is <span class="num">true</span>:
+    give 1 cooked_beef to player
+    send <span class="str">"&aТы получил набор!"</span> to player</pre>
+
+<h3>📘 Пример: цикл по всем игрокам</h3>
+<pre>every 30 seconds:
+  <span class="kw">loop</span> all players:
+    send <span class="str">"&eСервер работает!"</span> to loop-player</pre>
+
+<h3>📘 Пример: список (набор в команде)</h3>
+<pre>command /party:
+  trigger:
+    <span class="kw">add</span> <span class="str">"%player%"</span> to <span class="var">{party::*}</span>
+    send <span class="str">"&aТы в пати!"</span> to player</pre>
+
+<div class="tip">
+  <strong>💡 Совет:</strong> Глобальные переменные удобны для хранения данных между сессиями (деньги, уровень, дом). Локальные — для временных флагов и счётчиков внутри одного скрипта. Всегда очищай локальные переменные, которые больше не нужны, блоком <strong>Delete Variable</strong>.
+</div>
+</section>
+
+<section id="gui">
+<h3>🖼️ GUI / Меню <span class="badge badge-gui">5 шт</span></h3>
+<p>Блоки для создания кастомных графических меню (виртуальных сундуков).</p>
+
+<table>
+<tr><th>Блок</th><th>Описание</th><th>Поля</th></tr>
+<tr><td>Create GUI</td><td>Создать меню с названием и размером</td><td>name, id, rows (1-6)</td></tr>
+<tr><td>Set Slot</td><td>Установить предмет в слот</td><td>gui_id, slot (0-53), material, name, lore</td></tr>
+<tr><td>Format Slot</td><td>Заполнить слоты узором</td><td>gui_id, slots, material, name</td></tr>
+<tr><td>Open GUI to Player</td><td>Открыть меню игроку</td><td>gui_id</td></tr>
+<tr><td>Close GUI</td><td>Закрыть меню игроку</td><td>—</td></tr>
+</table>
+
+<pre><span class="cm"># Пример меню с алмазом:</span>
+command /menu:
+  trigger:
+    <span class="fn">open virtual chest</span> with size 3 named <span class="str">"&6Моё меню"</span> to player
+    <span class="fn">format slot</span> 13 of player with diamond named <span class="str">"&bНажми меня!"</span></pre>
+</section>
+
+<section id="commands">
+<h2>⌨️ Команды <span class="badge badge-command">3 шт</span></h2>
+<p>Блоки для управления кастомными командами на сервере. Работают вместе с триггером <strong>On Command</strong> (жёлтый блок).</p>
+
+<table>
+<tr><th>Блок</th><th>Описание</th><th>Поля</th></tr>
+<tr><td>Register Command</td><td>Регистрирует новую команду (синтаксис)</td><td>name, aliases, permission, description</td></tr>
+<tr><td>Command Cooldown</td><td>Добавляет задержку между использованиями</td><td>command, cooldown (сек), message</td></tr>
+<tr><td>Tab Completer</td><td>Автодополнение для команды</td><td>command, args</td></tr>
+</table>
+
+<h3>🔧 Как создать свою команду</h3>
+<ol>
+  <li>Добавь триггер <strong>On Command</strong> — укажи название команды (без /) и псевдонимы</li>
+  <li>Соедини его с блоком <strong>Register Command</strong> — здесь ты задаёшь права доступа и описание</li>
+  <li>Добавь любые действия: сообщения, проверки, выдачу предметов</li>
+  <li>Опционально: добавь <strong>Command Cooldown</strong> для задержки</li>
+  <li>Опционально: добавь <strong>Tab Completer</strong> для автодополнения аргументов</li>
+</ol>
+
+<h3>📘 Пример: /heal с правами</h3>
+<pre>command /heal:
+  aliases: /health, /h
+  permission: admin.heal
+  permission message: <span class="str">"&cУ тебя нет прав!"</span>
+  trigger:
+    <span class="kw">if</span> player has permission <span class="str">"admin.heal"</span>:
+      heal player by 20
+      send <span class="str">"&aТы вылечен!"</span> to player
+    <span class="kw">else</span>:
+      send <span class="str">"&cНет прав!"</span> to player</pre>
+
+<h3>📘 Пример: /fly для админов с кулдауном</h3>
+<pre>command /fly:
+  aliases: /flight
+  permission: admin.fly
+  trigger:
+    <span class="kw">if</span> player has permission <span class="str">"admin.fly"</span>:
+      <span class="kw">if</span> {cooldown::%player%} is set:
+        send <span class="str">"&cПодожди!"</span> to player
+        <span class="kw">stop</span>
+      <span class="kw">set</span> <span class="var">{cooldown::%player%}</span> to <span class="num">true</span>
+      <span class="kw">wait</span> 5 seconds
+      <span class="kw">delete</span> <span class="var">{cooldown::%player%}</span>
+      toggle fly of player
+      send <span class="str">"&aПолет переключён!"</span> to player</pre>
+
+<h3>📘 Пример: /msg (с аргументом и таб-комплитом)</h3>
+<pre>command /msg &lt;player&gt; &lt;text&gt;:
+  aliases: /tell, /w
+  trigger:
+    <span class="kw">set</span> <span class="var">{_target}</span> to arg-1
+    <span class="kw">set</span> <span class="var">{_msg}</span> to arg-2
+    send <span class="str">"&7[&b%sender% &r→ &e%arg-1%&7] &f%arg-2%"</span> to arg-1
+    send <span class="str">"&7[&b%sender% &r→ &e%arg-1%&7] &f%arg-2%"</span> to player</pre>
+
+<div class="note">
+  <strong>⚠️ Важно:</strong> Блок <strong>Register Command</strong> генерирует только <strong>синтаксис</strong> команды (название, алиасы, права). Саму логику (что делает команда) ты пишешь с помощью других блоков, соединённых с триггером <strong>On Command</strong>.
+</div>
+
+<h3>📘 Пример: Tab Completer</h3>
+<pre>command /gamemode &lt;mode&gt;:
+  trigger:
+    <span class="kw">set</span> player's gamemode to arg-1
+    send <span class="str">"&aРежим изменён!"</span> to player
+<span class="cm"># Tab complete:</span>
+on tab complete of "/gamemode":
+  add <span class="str">"survival"</span> to tab-list
+  add <span class="str">"creative"</span> to tab-list
+  add <span class="str">"adventure"</span> to tab-list
+  add <span class="str">"spectator"</span> to tab-list</pre>
+
+<div class="tip">
+  <strong>💡 Совет:</strong> Для команд с несколькими аргументами используй <code>arg-1</code>, <code>arg-2</code> и т.д. в полях блоков. В триггере On Command укажи синтаксис как <code>mycommand &lt;arg1&gt; &lt;arg2&gt;</code>.
+</div>
+</section>
+
+<section id="templates">
+<h2>📋 Шаблоны</h2>
+<p>В редакторе есть 3 готовых шаблона для быстрого старта:</p>
+
+<div class="block-card"><div class="dot" style="background:#06B6D4"></div><div class="info"><strong>Welcome Message</strong> <span class="badge badge-action">easy</span><p>Приветствие игрока при входе на сервер. Использует On Join + Message Player.</p></div></div>
+<div class="block-card"><div class="dot" style="background:#06B6D4"></div><div class="info"><strong>Join Kit</strong> <span class="badge badge-action">easy</span><p>Выдача стартового набора при входе. On Join → Give Item → Message Player.</p></div></div>
+<div class="block-card"><div class="dot" style="background:#7C3AED"></div><div class="info"><strong>VIP Command</strong> <span class="badge badge-variable">medium</span><p>Команда /fly с проверкой прав через Has Permission + ветвление True/False.</p></div></div>
+
+<p>Чтобы применить шаблон: открой редактор → выбери проект → нажми "Выбрать шаблон".</p>
+</section>
+
+<section id="generator">
+<h2>⚙️ Генерация кода</h2>
+<p>Когда ты соединяешь блоки на канве, редактор автоматически строит граф и генерирует Skript-код. Как это работает:</p>
+<ol>
+  <li>Находит все блоки-триггеры (жёлтые) — каждый триггер = отдельный скрипт/секция</li>
+  <li>Обходит граф от каждого триггера по соединениям</li>
+  <li>Для каждого блока вызывает соответствующий генератор (триггер/условие/действие/переменная/GUI/команда)</li>
+  <li>Условия создают вложенные блоки <code>if / else</code></li>
+  <li>Действия, переменные, команды просто выводят строку Skript-кода с отступом</li>
+</ol>
+<p>Пример генерации для схемы "On Join → Has Permission" → ...:</p>
+<pre><span class="cm"># Сгенерированный код:</span>
+on join:
+  <span class="kw">if</span> player has permission <span class="str">"vip.fly"</span>:
+    send <span class="str">"&aДобро пожаловать, VIP!"</span> to player
+  <span class="kw">else</span>:
+    send <span class="str">"&cУ тебя нет VIP"</span> to player</pre>
+</section>
+
+<section id="hotkeys">
+<h2>⌨️ Горячие клавиши</h2>
+<table>
+<tr><th>Клавиша</th><th>Действие</th></tr>
+<tr><td><span class="kbd">Delete</span> / <span class="kbd">Backspace</span></td><td>Удалить выбранный блок</td></tr>
+<tr><td><span class="kbd">Ctrl+Z</span></td><td>Отменить</td></tr>
+<tr><td><span class="kbd">Ctrl+Shift+Z</span></td><td>Повторить</td></tr>
+<tr><td><span class="kbd">Средняя кнопка мыши</span></td><td>Перемещение по канве</td></tr>
+<tr><td>Drag c блока из панели</td><td>Добавить блок на канву</td></tr>
+<tr><td>Drag с кружка на кружок</td><td>Создать соединение</td></tr>
+</table>
+</section>
+
+<hr style="border-color:var(--border);margin:3rem 0 1rem">
+<p style="text-align:center;color:var(--muted);font-size:0.82rem">
+  Skript Constructor &mdash; визуальный редактор для Minecraft Skript<br>
+  <a href="https://github.com/vleasy/skript-constructor">GitHub</a> &middot; Собрано с ❤️
+</p>
+
+</div>
+</body>
+</html>
